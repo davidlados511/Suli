@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fájl feltöltés</title>
+</head>
+<body>
+    <h1>Fájl feltöltése</h1>
+    <form id="uploadForm" action="http://localhost:3000/upload" method="post" enctype="multipart/form-data">
+        <label for="file">Válassz egy képfájlt:</label>
+        <input type="file" id="file" name="file" accept="image/*" required> <!-- csak képfájlok -->
+        <button type="submit">Feltöltés</button>
+    </form>
+
+    <h2 id="uploadStatus"></h2>
+    <p id="fileLink"></p>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const statusText = document.getElementById('uploadStatus');
+        const fileLink = document.getElementById('fileLink');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // FormData objektum létrehozása
+            const formData = new FormData(form);
+
+            try {
+                // Fájl feltöltése az API végpontra
+                const response = await fetch('http://localhost:3000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Ha sikeres a válasz
+                const data = await response.json();
+                if (response.ok) {
+                    statusText.textContent = 'Fájl sikeresen feltöltve!';
+                    fileLink.innerHTML = `Fájl elérhetősége: <a href="${data.file.path}" target="_blank">${data.file.filename}</a>`;
+                } else {
+                    statusText.textContent = `Hiba történt: ${data.error}`;
+                }
+            } catch (error) {
+                statusText.textContent = `Hiba történt: ${error.message}`;
+            }
+        });
+    </script>
+</body>
+</html>
